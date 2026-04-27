@@ -1,0 +1,15 @@
+applications:
+- name: ksp-mission-control
+  memory: 256M
+  disk_quota: 512M
+  instances: 1
+  buildpacks:
+    - nodejs_buildpack
+  command: node server.js
+  env:
+    NODE_ENV: production
+    OPTIMIZE_MEMORY: "true"
+  # Bind these after creating them on the marketplace + a user-provided service for the AI key
+  # services:
+  #   - ksp-postgres
+  #   - claude-api

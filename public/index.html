@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mission Control · KSP Assistant</title>
+<link rel="stylesheet" href="/css/styles.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 40 40" width="36" height="36">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="#7CFF6B" stroke-width="1.5"/>
+        <circle cx="20" cy="20" r="11" fill="none" stroke="#7CFF6B" stroke-width="1" opacity=".5"/>
+        <path d="M20 4 L23 20 L20 36 L17 20 Z" fill="#7CFF6B" opacity=".9"/>
+        <circle cx="20" cy="20" r="2.2" fill="#FFB347"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="title">MISSION CONTROL</div>
+      <div class="subtitle">KSP Operations Assistant · v1.0</div>
+    </div>
+  </div>
+  <div class="status-cluster">
+    <div class="indicator" id="ind-ai"><span class="dot"></span>AI</div>
+    <div class="indicator" id="ind-db"><span class="dot"></span>DB</div>
+    <div class="indicator" id="ind-tel"><span class="dot ok"></span>TELEMETRY</div>
+    <div class="clock" id="clock">T+ 00:00:00</div>
+  </div>
+</header>
+
+<nav class="sidebar">
+  <button class="nav-btn active" data-view="dashboard">
+    <span class="nav-icon">◈</span><span>Dashboard</span>
+  </button>
+  <button class="nav-btn" data-view="assistant">
+    <span class="nav-icon">◉</span><span>AI Assistant</span>
+  </button>
+  <button class="nav-btn" data-view="tutorials">
+    <span class="nav-icon">▶</span><span>Tutorials</span>
+  </button>
+  <button class="nav-btn" data-view="calculators">
+    <span class="nav-icon">∑</span><span>Calculators</span>
+  </button>
+  <button class="nav-btn" data-view="bodies">
+    <span class="nav-icon">●</span><span>Celestial Bodies</span>
+  </button>
+  <button class="nav-btn" data-view="parts">
+    <span class="nav-icon">⚙</span><span>Parts Database</span>
+  </button>
+  <button class="nav-btn" data-view="missions">
+    <span class="nav-icon">✦</span><span>Mission Log</span>
+  </button>
+  <button class="nav-btn" data-view="controls">
+    <span class="nav-icon">▣</span><span>Controls</span>
+  </button>
+  <button class="nav-btn" data-view="settings">
+    <span class="nav-icon">⚒</span><span>Settings</span>
+  </button>
+
+  <div class="sidebar-footer">
+    <div class="kerbal-quote" id="quote">
+      "I bet we could get this much higher if we strapped on more boosters." — Jeb
+    </div>
+  </div>
+</nav>
+
+<main class="content">
+
+<!-- DASHBOARD -->
+<section class="view active" id="view-dashboard">
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-tag">FLIGHT READINESS</div>
+      <h1>Welcome back, Flight Director.</h1>
+      <p>Plan missions, learn maneuvers, and ask Mission Control anything about KSP.</p>
+      <div class="hero-actions">
+        <button class="btn primary" data-jump="assistant">Ask AI</button>
+        <button class="btn ghost" data-jump="tutorials">Generate Tutorial</button>
+      </div>
+    </div>
+    <div class="navball">
+      <div class="navball-inner">
+        <div class="ball"></div>
+        <div class="prograde">⊕</div>
+        <div class="navball-frame"></div>
+      </div>
+      <div class="navball-readout">
+        <div><span>HDG</span><b id="nb-hdg">090°</b></div>
+        <div><span>PIT</span><b id="nb-pit">+12°</b></div>
+        <div><span>ROL</span><b id="nb-rol">000°</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-stats">
+    <div class="stat-card">
+      <div class="stat-label">MISSIONS LOGGED</div>
+      <div class="stat-value" id="stat-missions">0</div>
+      <div class="stat-trend">+ launches this session</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">KERBALS RECRUITED</div>
+      <div class="stat-value" id="stat-crew">0</div>
+      <div class="stat-trend">brave volunteers</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Δv BUDGETED</div>
+      <div class="stat-value" id="stat-dv">0<small>m/s</small></div>
+      <div class="stat-trend">across all missions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">SCIENCE</div>
+      <div class="stat-value" id="stat-science">0</div>
+      <div class="stat-trend">data collected</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">FUNDS</div>
+      <div class="stat-value" id="stat-funds">√ 0</div>
+      <div class="stat-trend">in the bank</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">REPUTATION</div>
+      <div class="stat-value" id="stat-rep">0</div>
+      <div class="stat-trend">KSC standing</div>
+    </div>
+  </div>
+
+  <div class="dash-row">
+    <div class="panel">
+      <div class="panel-head"><h3>Career Tracker</h3><span class="muted">Click to edit</span></div>
+      <div class="career-grid">
+        <label>Funds <input type="number" data-stat="funds" placeholder="0"></label>
+        <label>Science <input type="number" data-stat="science" placeholder="0"></label>
+        <label>Reputation <input type="number" data-stat="reputation" placeholder="0"></label>
+        <label>Crew <input type="number" data-stat="crew" placeholder="0"></label>
+        <label>Tech Tier <input type="number" data-stat="tier" placeholder="1"></label>
+        <label>Vessel <input type="text" data-stat="vessel" placeholder="Kerbal X"></label>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Quick Actions</h3></div>
+      <div class="quick-actions">
+        <button class="qa" data-prompt="How do I get to Kerbin orbit?">🚀 First orbit</button>
+        <button class="qa" data-prompt="Walk me through a Mun landing step by step.">🌑 Mun landing</button>
+        <button class="qa" data-prompt="How do I dock two craft in orbit?">🔗 Docking 101</button>
+        <button class="qa" data-prompt="Plan a Duna transfer with a return trip.">🔴 Duna mission</button>
+        <button class="qa" data-prompt="Build me a reusable SSTO spaceplane.">✈ SSTO design</button>
+        <button class="qa" data-prompt="How do gravity assists work in KSP?">⤴ Gravity assist</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ASSISTANT -->
+<section class="view" id="view-assistant">
+  <div class="panel chat-panel">
+    <div class="panel-head">
+      <h3>AI Mission Specialist</h3>
+      <div class="chat-modes">
+        <select id="chat-mode">
+          <option value="chat">Chat</option>
+          <option value="tutorial">Tutorial mode</option>
+        </select>
+        <button class="btn small ghost" id="chat-clear">Clear</button>
+      </div>
+    </div>
+    <div class="chat-log" id="chat-log">
+      <div class="chat-empty">
+        <div class="big">◉</div>
+        <div>Ask anything about Kerbal Space Program.</div>
+        <div class="muted small">Orbital mechanics, mission planning, part selection, controls — Mission Control has you covered.</div>
+        <div class="suggestion-chips">
+          <button data-prompt="Explain delta-v like I'm new to KSP.">Explain delta-v</button>
+          <button data-prompt="What's the most efficient way to get to Minmus?">Best path to Minmus</button>
+          <button data-prompt="My rocket flips during ascent — what's wrong?">Why does my rocket flip?</button>
+          <button data-prompt="Walk me through using a maneuver node.">Maneuver nodes</button>
+        </div>
+      </div>
+    </div>
+    <form class="chat-input" id="chat-form">
+      <textarea id="chat-text" placeholder="Ask Mission Control… (Enter to send, Shift+Enter for newline)"></textarea>
+      <button class="btn primary" type="submit">SEND</button>
+    </form>
+  </div>
+</section>
+
+<!-- TUTORIALS -->
+<section class="view" id="view-tutorials">
+  <div class="panel">
+    <div class="panel-head"><h3>AI Tutorial Generator</h3></div>
+    <div class="tut-form">
+      <select id="tut-topic">
+        <option value="Achieve a stable 80km Kerbin orbit">First orbit (Kerbin 80km)</option>
+        <option value="Land on the Mun and return safely">Mun landing & return</option>
+        <option value="Land on Minmus to farm science">Minmus science run</option>
+        <option value="Rendezvous and dock two craft in LKO">Rendezvous & docking</option>
+        <option value="Plan and execute a Duna transfer">Duna transfer window</option>
+        <option value="Aerocapture at Eve">Aerocapture at Eve</option>
+        <option value="Build a reusable SSTO spaceplane">SSTO spaceplane</option>
+        <option value="Use gravity assists to reach Jool">Jool gravity assist</option>
+        <option value="Set up a relay network with antennas">CommNet relay network</option>
+        <option value="Recover a stranded Kerbal in solar orbit">Kerbal rescue mission</option>
+      </select>
+      <select id="tut-level">
+        <option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option>
+        <option value="advanced">Advanced</option>
+      </select>
+      <select id="tut-controller">
+        <option value="PC">PC (Keyboard + Mouse)</option>
+        <option value="Xbox">Xbox Controller</option>
+        <option value="PlayStation">PlayStation Controller</option>
+        <option value="Steam Deck">Steam Deck</option>
+      </select>
+      <button class="btn primary" id="tut-go">Generate</button>
+    </div>
+    <div id="tut-output" class="tut-output"></div>
+  </div>
+</section>
+
+<!-- CALCULATORS -->
+<section class="view" id="view-calculators">
+  <div class="calc-grid">
+    <div class="panel">
+      <div class="panel-head"><h3>Δv (Tsiolkovsky)</h3></div>
+      <div class="calc">
+        <label>Isp (s) <input type="number" id="dv-isp" value="320"></label>
+        <label>Wet mass (t) <input type="number" id="dv-wet" value="20"></label>
+        <label>Dry mass (t) <input type="number" id="dv-dry" value="8"></label>
+        <button class="btn primary" id="dv-calc">Compute Δv</button>
+        <div class="result" id="dv-result">— m/s</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>TWR Calculator</h3></div>
+      <div class="calc">
+        <label>Thrust (kN) <input type="number" id="twr-thrust" value="215"></label>
+        <label>Mass (t) <input type="number" id="twr-mass" value="20"></label>
+        <label>Body
+          <select id="twr-body">
+            <option value="9.81">Kerbin (9.81)</option>
+            <option value="1.63">Mun (1.63)</option>
+            <option value="0.49">Minmus (0.49)</option>
+            <option value="2.94">Duna (2.94)</option>
+            <option value="16.7">Eve (16.7)</option>
+            <option value="7.85">Jool (7.85)</option>
+            <option value="2.7">Laythe (2.7)</option>
+          </select>
+        </label>
+        <button class="btn primary" id="twr-calc">Compute TWR</button>
+        <div class="result" id="twr-result">—</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Hohmann Transfer Δv</h3></div>
+      <div class="calc">
+        <label>Body μ (m³/s²)
+          <select id="ho-mu">
+            <option value="3.5316e12">Kerbin (3.53e12)</option>
+            <option value="6.5138e10">Mun (6.51e10)</option>
+            <option value="1.7658e9">Minmus (1.77e9)</option>
+            <option value="3.0136e14">Kerbol (3.01e14)</option>
+          </select>
+        </label>
+        <label>r1 (km from center) <input type="number" id="ho-r1" value="700"></label>
+        <label>r2 (km from center) <input type="number" id="ho-r2" value="12000"></label>
+        <button class="btn primary" id="ho-calc">Compute Burns</button>
+        <div class="result" id="ho-result">—</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Orbital Period</h3></div>
+      <div class="calc">
+        <label>Body μ (m³/s²)
+          <select id="op-mu">
+            <option value="3.5316e12">Kerbin (3.53e12)</option>
+            <option value="6.5138e10">Mun (6.51e10)</option>
+            <option value="1.7658e9">Minmus (1.77e9)</option>
+          </select>
+        </label>
+        <label>Semi-major axis (km, from center) <input type="number" id="op-a" value="700"></label>
+        <button class="btn primary" id="op-calc">Compute</button>
+        <div class="result" id="op-result">—</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CELESTIAL BODIES -->
+<section class="view" id="view-bodies">
+  <div class="panel">
+    <div class="panel-head"><h3>Kerbol System</h3><span class="muted">Click any body for full data</span></div>
+    <div class="body-grid" id="body-grid"></div>
+  </div>
+  <div class="panel" id="body-detail-panel" hidden>
+    <div class="panel-head"><h3 id="bd-name">—</h3><button class="btn small ghost" id="bd-close">Close</button></div>
+    <div class="body-detail" id="bd-content"></div>
+  </div>
+</section>
+
+<!-- PARTS -->
+<section class="view" id="view-parts">
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Parts Database</h3>
+      <input type="search" id="parts-search" placeholder="Search parts…">
+    </div>
+    <div class="parts-tabs" id="parts-cat-tabs"></div>
+    <div class="parts-dlc-filter">
+      <span class="filter-label">DLC FILTER</span>
+      <label><input type="checkbox" data-dlc="stock" checked> Stock</label>
+      <label><input type="checkbox" data-dlc="making-history" checked> Making History</label>
+      <label><input type="checkbox" data-dlc="breaking-ground" checked> Breaking Ground</label>
+      <span class="filter-count" id="parts-count"></span>
+    </div>
+    <div class="parts-grid" id="parts-grid"></div>
+  </div>
+</section>
+
+<!-- MISSIONS -->
+<section class="view" id="view-missions">
+  <div class="panel">
+    <div class="panel-head"><h3>Mission Log</h3></div>
+    <form class="mission-form" id="mission-form">
+      <input required name="name" placeholder="Mission name (e.g., Munar Lander I)">
+      <select name="target">
+        <option>Kerbin</option><option>Mun</option><option>Minmus</option>
+        <option>Duna</option><option>Ike</option><option>Eve</option><option>Gilly</option>
+        <option>Moho</option><option>Dres</option><option>Jool</option>
+        <option>Laythe</option><option>Vall</option><option>Tylo</option><option>Bop</option><option>Pol</option>
+        <option>Eeloo</option>
+      </select>
+      <select name="status">
+        <option>planned</option><option>active</option><option>complete</option><option>failed</option>
+      </select>
+      <input name="delta_v" type="number" placeholder="Δv (m/s)">
+      <input name="crew" type="number" placeholder="Crew">
+      <input name="notes" placeholder="Notes">
+      <button class="btn primary" type="submit">Log Mission</button>
+    </form>
+    <div class="mission-list" id="mission-list"></div>
+  </div>
+</section>
+
+<!-- CONTROLS -->
+<section class="view" id="view-controls">
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Controls Reference</h3>
+      <div class="ctrl-platforms">
+        <button class="tab active" data-platform="PC">PC</button>
+        <button class="tab" data-platform="Xbox">Xbox</button>
+        <button class="tab" data-platform="PlayStation">PlayStation</button>
+        <button class="tab" data-platform="Steam Deck">Steam Deck</button>
+      </div>
+    </div>
+    <div class="controls-display" id="controls-display"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings">
+  <div class="panel">
+    <div class="panel-head"><h3>Settings</h3></div>
+    <div class="settings">
+      <label>Default Controller
+        <select id="set-controller">
+          <option>PC</option><option>Xbox</option><option>PlayStation</option><option>Steam Deck</option>
+        </select>
+      </label>
+      <label>KSP Version
+        <select id="set-version">
+          <option>KSP 1</option><option>KSP 2</option>
+        </select>
+      </label>
+      <label>Difficulty
+        <select id="set-difficulty">
+          <option>Easy</option><option>Normal</option><option>Moderate</option><option>Hard</option>
+        </select>
+      </label>
+      <label>Theme
+        <select id="set-theme">
+          <option value="green">Mission Green</option>
+          <option value="amber">Apollo Amber</option>
+          <option value="cyan">Cyan Console</option>
+        </select>
+      </label>
+      <label>Session ID <input id="set-session" readonly></label>
+      <button class="btn ghost" id="set-reset">Reset Local Data</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/data.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
